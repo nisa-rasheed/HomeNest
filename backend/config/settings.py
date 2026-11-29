@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
     'cloudinary',
+    'anymail',
     
 ]
 
@@ -150,18 +151,15 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-        "OPTIONS": {
-            "host": "smtp.gmail.com",
-            "port": 587,
-            "use_tls": True,
-            "username": os.environ.get("EMAIL_HOST_USER"),
-            "password": os.environ.get("EMAIL_HOST_PASSWORD"),
-            
-        },
+        "BACKEND": "anymail.backends.resend.EmailBackend",
     },
 }
-DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_HOST_USER")
+
+ANYMAIL = {
+    "RESEND_API_KEY": os.environ.get("RESEND_API_KEY"),
+}
+
+DEFAULT_FROM_EMAIL = "onboarding@resend.dev"
 AUTH_USER_MODEL = 'accounts.User'
 
 REST_FRAMEWORK = {

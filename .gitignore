@@ -36,3 +36,14 @@ Thumbs.db
 # Secret and key files
 *.pem
 *.key
+
+# Database backups and exported data
+*_backup.json
+*backup*.json
+*_for_render.json
+*.dump
+*.sql
+
+# Private migration and upload scripts
+backend/transfer_rabia_data.py
+backend/upload_media_to_cloudinary.py
