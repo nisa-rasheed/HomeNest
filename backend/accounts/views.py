@@ -58,7 +58,12 @@ class UserRegistrationView(APIView):
                 )
 
             except Exception as e:
-                print("OTP EMAIL ERROR:", repr(e))
+                print("OTP EMAIL ERROR TYPE:", type(e).__name__)
+                print("OTP EMAIL ERROR:", str(e))
+
+                response = getattr(e, "response", None)
+                if response is not None:
+                    print("OTP EMAIL RESPONSE:", response.text)
                 return Response(
                     {
                         "message": (
