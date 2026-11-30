@@ -35,7 +35,11 @@ class ProductListView(APIView):
                 is_active=True,
                 category__is_active=True
             )
-
+        products = products.select_related("category").prefetch_related(
+            "rooms",
+            "variants",
+            "images"
+        )
         # SEARCH
         search = request.query_params.get("search", "").strip()
 
