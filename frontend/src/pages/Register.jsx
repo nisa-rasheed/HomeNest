@@ -1,9 +1,10 @@
 
 import { useState } from "react";
+import { GoogleLogin } from "@react-oauth/google";
 import axiosInstance from "../services/axiosInstance";
 import "./Register.css";
 
-function Register({ onSignIn, onRegisterSuccess }) {
+function Register({ onSignIn, onRegisterSuccess, onGoogleLoginSuccess }) {
   const [formData, setFormData] = useState({
     full_name: "",
     email: "",
@@ -24,6 +25,50 @@ function Register({ onSignIn, onRegisterSuccess }) {
     });
   };
 
+  // GOOGLE SIGNUP / LOGIN
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setMessage("");
+    setError("");
+
+    if (!credentialResponse.credential) {
+      setError("Google signup failed. Please try again.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await axiosInstance.post(
+        "/google-login/",
+        {
+          credential: credentialResponse.credential,
+        },
+        { skipAuth: true }
+      );
+
+      sessionStorage.setItem("access_token", response.data.access);
+      sessionStorage.setItem("refresh_token", response.data.refresh);
+
+      if (onGoogleLoginSuccess) {
+        onGoogleLoginSuccess(response.data.user);
+      } else {
+        setError("Unable to complete Google signup.");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Google signup failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleError = () => {
+    setError("Google signup was unsuccessful. Please try again.");
+  };
+
+  // NORMAL EMAIL SIGNUP
   const handleSubmit = async (event) => {
     event.preventDefault();
     setMessage("");
@@ -32,10 +77,10 @@ function Register({ onSignIn, onRegisterSuccess }) {
 
     try {
       const response = await axiosInstance.post(
-  "/register/",
-  formData,
-  { skipAuth: true }
-);
+        "/register/",
+        formData,
+        { skipAuth: true }
+      );
 
       setMessage(response.data.message);
 
@@ -111,14 +156,17 @@ function Register({ onSignIn, onRegisterSuccess }) {
             Begin your sanctuary journey
           </p>
 
-          <button type="button" className="google-button">
-            <img
-              src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-              alt="Google Logo"
-              className="google-icon"
+          {/* GOOGLE SIGNUP */}
+          <div className="register-google-button">
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={handleGoogleError}
+              text="continue_with"
+              theme="outline"
+              shape="rect"
+              width="320"
             />
-            Continue with Google
-          </button>
+          </div>
 
           <div className="register-divider">
             <span></span>

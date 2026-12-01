@@ -93,34 +93,14 @@
   margin: 3px 0 9px;
 }
 
-.google-button {
+/* Google Signup Button */
+.register-google-button {
   width: 100%;
-  height: 34px;
-  box-sizing: border-box;
-  border: 1px solid #eadfc9;
-  background: #faf7f0;
-  border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  font-size: 11px;
-  cursor: pointer;
+  margin: 8px 0;
 }
-
-/* Google logo size fix */
-.google-button .google-icon {
-  display: block;
-  width: 18px !important;
-  height: 18px !important;
-  max-width: 18px !important;
-  max-height: 18px !important;
-  min-width: 18px;
-  min-height: 18px;
-  object-fit: contain;
-  flex: 0 0 18px;
-}
-
 .register-divider {
   display: flex;
   align-items: center;

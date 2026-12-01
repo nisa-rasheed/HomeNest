@@ -635,6 +635,14 @@ function AppRoutes() {
         path="/register"
         element={
           <Register
+          onGoogleLoginSuccess={(user) => {
+              sessionStorage.setItem(
+                "user_role",
+                user?.role || "customer"
+              );
+
+              navigate(destination, { replace: true });
+            }}
             onSignIn={() =>
               navigate("/login", {
                 state: { from: location.state?.from },
