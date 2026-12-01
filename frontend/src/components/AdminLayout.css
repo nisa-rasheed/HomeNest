@@ -197,3 +197,10 @@
   overflow-x: hidden;
   display: block;
 }
+/* CUSTOMER WALLET PAGE SCROLL */
+
+.admin-layout .admin-main:has(.admin-customer-wallet-page) {
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: block;
+}
