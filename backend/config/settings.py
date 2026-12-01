@@ -174,13 +174,16 @@ REST_FRAMEWORK = {
 }
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
+    "http://localhost:4173",
     "https://homenest-frontend-6tty.onrender.com",
+    "https://app.homenestnom.aclclouds.online",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "https://homenest-frontend-6tty.onrender.com",
+    "https://app.homenestnom.aclclouds.online",
 ]
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
 MEDIA_URL = '/media/'
