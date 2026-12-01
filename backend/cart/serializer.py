@@ -1,13 +1,11 @@
-
 from rest_framework import serializers
 from .models import Cart, CartItem
 from products.models import ProductVariant
 
 
 # CART ITEM RESPONSE
-
-# CART ITEM RESPONSE
 class CartItemSerializer(serializers.ModelSerializer):
+
     product_name = serializers.CharField(
         source="variant.product.name",
         read_only=True
@@ -35,12 +33,36 @@ class CartItemSerializer(serializers.ModelSerializer):
     total_price = serializers.ReadOnlyField()
 
     def get_product_image(self, obj):
-        image = obj.variant.images.first()
 
-        if not image:
-            image = obj.variant.product.images.filter(
-            variant__isnull=True
-            ).first()
+        variant = obj.variant
+
+        # First check prefetched variant images
+        variant_images = getattr(
+            variant,
+            "prefetched_cart_images",
+            None
+        )
+
+        if variant_images is None:
+            image = variant.images.order_by("pk").first()
+        else:
+            image = variant_images[0] if variant_images else None
+
+        # If no variant image, check default product images
+        if image is None:
+
+            product_images = getattr(
+                variant.product,
+                "prefetched_default_images",
+                None
+            )
+
+            if product_images is None:
+                image = variant.product.images.filter(
+                    variant__isnull=True
+                ).order_by("pk").first()
+            else:
+                image = product_images[0] if product_images else None
 
         if image and image.image:
             return image.image.url
@@ -61,16 +83,20 @@ class CartItemSerializer(serializers.ModelSerializer):
             "total_price",
         ]
 
+
 # ADD TO CART VALIDATION
 class AddToCartSerializer(serializers.Serializer):
+
     variant = serializers.PrimaryKeyRelatedField(
         queryset=ProductVariant.objects.select_related(
             "product__category"
         )
     )
+
     quantity = serializers.IntegerField(min_value=1)
 
     def validate(self, attrs):
+
         variant = attrs["variant"]
         quantity = attrs["quantity"]
 
@@ -99,10 +125,13 @@ class AddToCartSerializer(serializers.Serializer):
 
 # CART RESPONSE
 class CartSerializer(serializers.ModelSerializer):
+
     items = serializers.SerializerMethodField()
 
     def get_items(self, obj):
-        cart_items = obj.items.all().order_by("added_at", "id")
+
+        cart_items = obj.items.all()
+
         return CartItemSerializer(
             cart_items,
             many=True,

@@ -1,12 +1,17 @@
 from django.db import transaction
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
+
 from rest_framework import serializers, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
+
 from .models import Cart, CartItem
 from .serializer import CartSerializer, AddToCartSerializer
+
+from products.models import ProductImage
 
 
 # CUSTOMER CART ACCESS
@@ -18,14 +23,46 @@ def get_customer_cart(user):
     return cart
 
 
+# OPTIMIZED CART QUERY
+def get_optimized_cart(cart):
+
+    cart_items = (
+        CartItem.objects
+        .select_related("variant__product")
+        .prefetch_related(
+            Prefetch(
+                "variant__images",
+                queryset=ProductImage.objects.order_by("pk"),
+                to_attr="prefetched_cart_images"
+            ),
+            Prefetch(
+                "variant__product__images",
+                queryset=ProductImage.objects.filter(
+                    variant__isnull=True
+                ).order_by("pk"),
+                to_attr="prefetched_default_images"
+            )
+        )
+        .order_by("added_at", "id")
+    )
+
+    return Cart.objects.prefetch_related(
+        Prefetch("items", queryset=cart_items)
+    ).get(pk=cart.pk)
+
+
 # 1. VIEW CART
 class CartView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         cart = get_customer_cart(request.user)
+        cart = get_optimized_cart(cart)
 
-        serializer = CartSerializer(cart)
+        serializer = CartSerializer(
+            cart,
+            context={"request": request}
+        )
 
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -49,7 +86,6 @@ class AddToCartView(APIView):
             variant=variant
         ).first()
 
-        # Check combined quantity when item already exists
         new_quantity = quantity
 
         if cart_item:
@@ -77,10 +113,15 @@ class AddToCartView(APIView):
 
         cart.save()
 
+        cart = get_optimized_cart(cart)
+
         return Response(
             {
                 "message": message,
-                "cart": CartSerializer(cart).data
+                "cart": CartSerializer(
+                    cart,
+                    context={"request": request}
+                ).data
             },
             status=status.HTTP_200_OK
         )
@@ -116,10 +157,15 @@ class CartItemUpdateView(APIView):
 
         cart.save()
 
+        cart = get_optimized_cart(cart)
+
         return Response(
             {
                 "message": "Cart quantity updated successfully.",
-                "cart": CartSerializer(cart).data
+                "cart": CartSerializer(
+                    cart,
+                    context={"request": request}
+                ).data
             },
             status=status.HTTP_200_OK
         )
