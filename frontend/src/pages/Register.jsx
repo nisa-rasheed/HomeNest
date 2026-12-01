@@ -164,6 +164,7 @@ function Register({ onSignIn, onRegisterSuccess, onGoogleLoginSuccess }) {
               text="continue_with"
               theme="outline"
               shape="rect"
+              size="medium"
               width="320"
             />
           </div>
