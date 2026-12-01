@@ -191,11 +191,21 @@ function AppRoutes() {
   }
 }, [refreshCartCount, location.pathname]);
 
-  useEffect(() => {
+ useEffect(() => {
+  if (location.pathname !== "/wishlist") {
     refreshWishlistCount();
-  }, [refreshWishlistCount]);
+  }
+}, [refreshWishlistCount, location.pathname]);
 
+  const updateWishlistCountFromData = useCallback((wishlistData) => {
+  const items = Array.isArray(wishlistData)
+    ? wishlistData
+    : wishlistData?.results ||
+      wishlistData?.items ||
+      [];
 
+  setWishlistCount(items.length);
+}, []);
   // CUSTOMER LOGOUT
   const handleLogout = () => {
     sessionStorage.removeItem("access_token");
@@ -395,6 +405,7 @@ function AppRoutes() {
               <Wishlist
                 isAuthenticated={isAuthenticated}
                 refreshCartCount={refreshCartCount}
+                onWishlistLoaded={updateWishlistCountFromData}
                 onLoginClick={() =>
                   navigate("/login", {
                     state: { from: location },

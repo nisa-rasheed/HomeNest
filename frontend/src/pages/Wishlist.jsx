@@ -10,6 +10,7 @@ import "./Wishlist.css";
 function Wishlist({
   isAuthenticated,
   refreshCartCount,
+  onWishlistLoaded,
   onLoginClick,
   
 }) {
@@ -57,6 +58,7 @@ function Wishlist({
 
       const response = await axiosInstance.get("/api/wishlist/");
       const data = response.data;
+      onWishlistLoaded?.(data);
 
       if (Array.isArray(data)) {
         setWishlistItems(data);
@@ -73,7 +75,7 @@ function Wishlist({
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated,onWishlistLoaded]);
 
   useEffect(() => {
     fetchWishlist();
@@ -84,9 +86,12 @@ function Wishlist({
     try {
       await axiosInstance.delete(`/api/wishlist/${itemId}/`);
 
-      setWishlistItems((previousItems) =>
-        previousItems.filter((item) => item.id !== itemId)
-      );
+     const updatedItems = wishlistItems.filter(
+    (item) => item.id !== itemId
+  );
+
+setWishlistItems(updatedItems);
+onWishlistLoaded?.(updatedItems);
     } catch (err) {
       console.error("Wishlist remove error:", err);
       alert("Unable to remove this product. Please try again.");
@@ -150,11 +155,12 @@ function Wishlist({
       try {
         await axiosInstance.delete(`/api/wishlist/${item.id}/`);
 
-        setWishlistItems((previousItems) =>
-          previousItems.filter(
-            (wishlistItem) => wishlistItem.id !== item.id
-          )
-        );
+        const updatedItems = wishlistItems.filter(
+        (wishlistItem) => wishlistItem.id !== item.id
+      );
+
+      setWishlistItems(updatedItems);
+      onWishlistLoaded?.(updatedItems);
 
         setItemMessages((previous) => ({
           ...previous,

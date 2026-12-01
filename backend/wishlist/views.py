@@ -16,9 +16,20 @@ class WishlistListCreateView(generics.ListCreateAPIView):
         return wishlist
 
     def get_queryset(self):
-        return WishlistItem.objects.filter(
-            wishlist=self.get_wishlist()
-        ).select_related("product", "wishlist")
+        return (
+            WishlistItem.objects.filter(
+                wishlist=self.get_wishlist()
+            )
+            .select_related(
+                "product",
+                "product__category",
+            )
+            .prefetch_related(
+                "product__rooms",
+                "product__variants",
+                "product__images",
+            )
+        )
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
