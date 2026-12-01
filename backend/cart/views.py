@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Prefetch, prefetch_related_objects
 from django.shortcuts import get_object_or_404
 
 from rest_framework import serializers, status
@@ -46,10 +46,12 @@ def get_optimized_cart(cart):
         .order_by("added_at", "id")
     )
 
-    return Cart.objects.prefetch_related(
+    prefetch_related_objects(
+        [cart],
         Prefetch("items", queryset=cart_items)
-    ).get(pk=cart.pk)
+    )
 
+    return cart
 
 # 1. VIEW CART
 class CartView(APIView):
