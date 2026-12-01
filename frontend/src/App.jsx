@@ -151,7 +151,16 @@ function AppRoutes() {
     }
   }, [isAuthenticated]);
 
+  const updateCartCountFromData = useCallback((cartData) => {
+  const items = cartData?.items || [];
 
+  const totalQuantity = items.reduce(
+    (total, item) => total + Number(item.quantity || 0),
+    0
+  );
+
+  setCartCount(totalQuantity);
+}, []);
   // REFRESH WISHLIST COUNT
   const refreshWishlistCount = useCallback(async () => {
     if (!isAuthenticated) {
@@ -177,9 +186,14 @@ function AppRoutes() {
 
 
   useEffect(() => {
+  if (location.pathname !== "/cart") {
     refreshCartCount();
+  }
+}, [refreshCartCount, location.pathname]);
+
+  useEffect(() => {
     refreshWishlistCount();
-  }, [refreshCartCount, refreshWishlistCount]);
+  }, [refreshWishlistCount]);
 
 
   // CUSTOMER LOGOUT
@@ -302,6 +316,7 @@ function AppRoutes() {
                 wishlistCount={wishlistCount}
                 refreshCartCount={refreshCartCount}
                 refreshWishlistCount={refreshWishlistCount}
+                onCartLoaded={updateCartCountFromData}
                 onProfileClick={() => navigate("/profile")}
                 onLogout={handleLogout}
                 onLoginClick={() =>

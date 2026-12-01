@@ -5,7 +5,7 @@ import axiosInstance from "../services/axiosInstance";
 
 import "./Cart.css";
 
-function Cart({ refreshCartCount }) {
+function Cart({ refreshCartCount, onCartLoaded }) {
   const navigate = useNavigate();
 
   const [cart, setCart] = useState(null);
@@ -22,7 +22,7 @@ function Cart({ refreshCartCount }) {
 
       const response = await axiosInstance.get("/api/cart/");
       setCart(response.data);
-
+      onCartLoaded?.(response.data);
       const latestItems = response.data?.items || [];
 
       setSelectedItemIds((previous) =>
@@ -126,8 +126,8 @@ function Cart({ refreshCartCount }) {
     if (!image) return "";
 
     return image.startsWith("http")
-      ? image
-      : `http://127.0.0.1:8000${image}`;
+  ? image
+  : `${axiosInstance.defaults.baseURL}${image}`;
   };
 
   
@@ -161,7 +161,7 @@ const updateQuantity = async (item, newQuantity) => {
   };
 });
 
-await refreshCartCount();
+onCartLoaded?.(updatedCart);
 
   } catch (err) {
     console.error("Quantity update error:", err);
@@ -191,7 +191,7 @@ await refreshCartCount();
       );
 
       await fetchCart(false);
-      await refreshCartCount();
+      
 
     } catch (err) {
       console.error("Remove cart item error:", err);
