@@ -152,6 +152,7 @@ function Login({ onLoginSuccess, onRegister, onForgotPassword }) {
               text="continue_with"
               theme="outline"
               shape="rect"
+              size="medium"
               width="320"
             />
           </div>
