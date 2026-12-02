@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../services/axiosInstance";
+import { customerAuth } from "../services/authStorage";
 
 import "./Profile.css";
 import { Camera } from "lucide-react";
@@ -183,23 +184,22 @@ function Profile({
   };
 
   const handleLogout = async () => {
-   const refreshToken = sessionStorage.getItem("refresh_token");
+  const refreshToken = customerAuth.getRefreshToken();
 
-    try {
-      if (refreshToken) {
-        await axiosInstance.post("/logout/", {
-          refresh: refreshToken,
-        });
-      }
-    } catch (err) {
-      console.error("Logout API error:", err);
-    } finally {
-      sessionStorage.removeItem("access_token");
-      sessionStorage.removeItem("refresh_token");
-
-      if (onLogout) onLogout();
+  try {
+    if (refreshToken) {
+      await axiosInstance.post("/logout/", {
+        refresh: refreshToken,
+      });
     }
-  };
+  } catch (err) {
+    console.error("Logout API error:", err);
+  } finally {
+    customerAuth.clear();
+
+    if (onLogout) onLogout();
+  }
+};
 
   if (loading) {
     return (
@@ -368,7 +368,7 @@ function Profile({
 
         <button
           className="continue-shopping-btn"
-          onClick={onContinueShopping}
+          onClick={() => navigate("/products")}
           type="button"
         >
           Continue Shopping

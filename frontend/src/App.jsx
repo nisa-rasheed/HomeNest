@@ -12,6 +12,7 @@ import {
 
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import axiosInstance from "./services/axiosInstance";
+import { customerAuth, adminAuth } from "./services/authStorage";
 
 import Login from "./pages/Login";
 import AdminLogin from "./pages/AdminLogin";
@@ -76,10 +77,7 @@ function getDestination(from) {
 function CustomerProtectedRoute({ children }) {
   const location = useLocation();
 
-  const accessToken = sessionStorage.getItem("access_token");
-  const role = sessionStorage.getItem("user_role");
-
-  if (!accessToken || role !== "customer") {
+  if (!customerAuth.isAuthenticated()) {
     return (
       <Navigate
         to="/login"
@@ -93,12 +91,8 @@ function CustomerProtectedRoute({ children }) {
 }
 
 
-// ADMIN PROTECTED ROUTE
 function AdminProtectedRoute({ children }) {
-  const accessToken = sessionStorage.getItem("access_token");
-  const role = sessionStorage.getItem("user_role");
-
-  if (!accessToken || role !== "admin") {
+  if (!adminAuth.isAuthenticated()) {
     return <Navigate to="/admin-login" replace />;
   }
 
@@ -119,13 +113,8 @@ function AppRoutes() {
 
   const destination = getDestination(location.state?.from);
 
-  const accessToken = sessionStorage.getItem("access_token");
-  const userRole = sessionStorage.getItem("user_role");
-
-  const isAuthenticated = Boolean(
-    accessToken && userRole === "customer"
-  );
-
+  const isAuthenticated = customerAuth.isAuthenticated();
+  const isAdminAuthenticated = adminAuth.isAuthenticated();
 
   // REFRESH CART COUNT
   const refreshCartCount = useCallback(async () => {
@@ -208,26 +197,21 @@ function AppRoutes() {
 }, []);
   // CUSTOMER LOGOUT
   const handleLogout = () => {
-    sessionStorage.removeItem("access_token");
-    sessionStorage.removeItem("refresh_token");
-    sessionStorage.removeItem("user_role");
+  customerAuth.clear();
 
-    setCartCount(0);
-    setWishlistCount(0);
+  setCartCount(0);
+  setWishlistCount(0);
 
-    navigate("/", { replace: true });
-  };
+  navigate("/", { replace: true });
+};
 
 
   // ADMIN LOGOUT
   const handleAdminLogout = () => {
-    sessionStorage.removeItem("access_token");
-    sessionStorage.removeItem("refresh_token");
-    sessionStorage.removeItem("user_role");
+  adminAuth.clear();
 
-    navigate("/admin-login", { replace: true });
-  };
-
+  navigate("/admin-login", { replace: true });
+};
 
   return (
     <Routes>
@@ -499,13 +483,8 @@ function AppRoutes() {
             <Navigate to={destination} replace />
           ) : (
             <Login
-              onLoginSuccess={(user) => {
-                sessionStorage.setItem(
-                  "user_role",
-                  user?.role || "customer"
-                );
-
-                navigate(destination, { replace: true });
+             onLoginSuccess={() => {
+              navigate(destination, { replace: true });
               }}
               onRegister={() =>
                 navigate("/register", {
@@ -523,24 +502,21 @@ function AppRoutes() {
       <Route
         path="/admin-login"
         element={
-          accessToken && userRole === "admin" ? (
+          isAdminAuthenticated ? (
             <Navigate to="/admin-dashboard" replace />
-          ) : (
+          ): (
             <AdminLogin
               onAdminLoginSuccess={(user) => {
                 if (user?.role !== "admin") {
-                  sessionStorage.removeItem("access_token");
-                  sessionStorage.removeItem("refresh_token");
-                  sessionStorage.removeItem("user_role");
+                  adminAuth.clear();
 
                   navigate("/admin-login", { replace: true });
                   return;
                 }
 
-                sessionStorage.setItem("user_role", "admin");
-
                 navigate("/admin-dashboard", { replace: true });
               }}
+                            
               onBackToCustomerLogin={() => navigate("/")}
             />
           )
@@ -635,14 +611,9 @@ function AppRoutes() {
         path="/register"
         element={
           <Register
-          onGoogleLoginSuccess={(user) => {
-              sessionStorage.setItem(
-                "user_role",
-                user?.role || "customer"
-              );
-
-              navigate(destination, { replace: true });
-            }}
+          onGoogleLoginSuccess={() => {
+            navigate(destination, { replace: true });
+          }}
             onSignIn={() =>
               navigate("/login", {
                 state: { from: location.state?.from },

@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import axiosInstance from "../services/axiosInstance";
+import { adminAxiosInstance as axiosInstance } from "../services/axiosInstance";
 import "./AdminOrderDetails.css";
 
 function AdminOrderDetails() {

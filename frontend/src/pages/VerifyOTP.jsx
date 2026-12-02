@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import axiosInstance from "../services/axiosInstance";
+import { customerAuth } from "../services/authStorage";
 import "./VerifyOTP.css";
 
 function VerifyOTP({ email, onVerificationSuccess }) {
@@ -56,9 +57,10 @@ function VerifyOTP({ email, onVerificationSuccess }) {
         { skipAuth: true }
       );
 
-      sessionStorage.setItem("access_token", response.data.access);
-      sessionStorage.setItem("refresh_token", response.data.refresh);
-      sessionStorage.setItem("user_role", "customer");
+      customerAuth.setTokens(
+        response.data.access,
+        response.data.refresh
+      );
 
       setMessage(response.data.message);
       onVerificationSuccess();

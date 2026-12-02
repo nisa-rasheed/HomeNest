@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axiosInstance from "../services/axiosInstance";
+import { adminAxiosInstance as axiosInstance } from "../services/axiosInstance";
 import "./AdminProducts.css";
 import Pagination from "../components/Pagination"
 

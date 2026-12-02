@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import axiosInstance from "../services/axiosInstance";
+import { adminAxiosInstance as axiosInstance } from "../services/axiosInstance";
 import "./AdminInventory.css";
 import Pagination from "../components/Pagination";
 

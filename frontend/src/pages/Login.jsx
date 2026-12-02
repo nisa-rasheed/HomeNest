@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
 import axiosInstance from "../services/axiosInstance";
+import { customerAuth } from "../services/authStorage";
 import "./Login.css";
 
 function EyeIcon({ visible }) {
@@ -61,8 +62,10 @@ function Login({ onLoginSuccess, onRegister, onForgotPassword }) {
         { skipAuth: true }
       );
 
-      sessionStorage.setItem("access_token", response.data.access);
-      sessionStorage.setItem("refresh_token", response.data.refresh);
+      customerAuth.setTokens(
+        response.data.access,
+        response.data.refresh
+      );
 
       onLoginSuccess(response.data.user);
     } catch (err) {
@@ -92,8 +95,10 @@ function Login({ onLoginSuccess, onRegister, onForgotPassword }) {
         { skipAuth: true }
       );
 
-      sessionStorage.setItem("access_token", response.data.access);
-      sessionStorage.setItem("refresh_token", response.data.refresh);
+      customerAuth.setTokens(
+        response.data.access,
+        response.data.refresh
+      );
 
       onLoginSuccess(response.data.user);
     } catch (err) {

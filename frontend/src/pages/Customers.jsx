@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axiosInstance from "../services/axiosInstance";
+import { adminAxiosInstance as axiosInstance } from "../services/axiosInstance";
+import { adminAuth } from "../services/authStorage";
 import Pagination from "../components/Pagination";
 import "./Customers.css";
 
@@ -144,9 +145,7 @@ function Customers() {
             type="button"
             className="customers-logout-button"
             onClick={() => {
-              sessionStorage.removeItem("access_token");
-              sessionStorage.removeItem("refresh_token");
-              sessionStorage.removeItem("user_role");
+              adminAuth.clear();
 
               navigate("/admin-login", { replace: true });
             }}

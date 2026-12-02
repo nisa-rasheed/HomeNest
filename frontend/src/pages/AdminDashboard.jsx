@@ -32,7 +32,7 @@ import {
   Tooltip,
 } from "recharts";
 
-import axiosInstance from "../services/axiosInstance";
+import { adminAxiosInstance as axiosInstance } from "../services/axiosInstance";
 import "./AdminDashboard.css";
 
 

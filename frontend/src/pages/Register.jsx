@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
 import axiosInstance from "../services/axiosInstance";
+import { customerAuth } from "../services/authStorage";
 import "./Register.css";
 
 function Register({ onSignIn, onRegisterSuccess, onGoogleLoginSuccess }) {
@@ -46,8 +47,10 @@ function Register({ onSignIn, onRegisterSuccess, onGoogleLoginSuccess }) {
         { skipAuth: true }
       );
 
-      sessionStorage.setItem("access_token", response.data.access);
-      sessionStorage.setItem("refresh_token", response.data.refresh);
+        customerAuth.setTokens(
+        response.data.access,
+        response.data.refresh
+      );
 
       if (onGoogleLoginSuccess) {
         onGoogleLoginSuccess(response.data.user);

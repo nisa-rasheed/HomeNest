@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import axiosInstance from "../services/axiosInstance";
+import { adminAuth } from "../services/authStorage";
 import "./AdminLogin.css";
 function EyeIcon({ visible }) {
   return visible ? (
@@ -64,9 +65,10 @@ function AdminLogin({ onAdminLoginSuccess, onBackToCustomerLogin }) {
         { skipAuth: true }
       );
 
-      sessionStorage.setItem("access_token", response.data.access);
-      sessionStorage.setItem("refresh_token", response.data.refresh);
-
+      adminAuth.setTokens(
+      response.data.access,
+      response.data.refresh
+    );
       onAdminLoginSuccess(response.data.user);
     } catch (err) {
       const data = err.response?.data;

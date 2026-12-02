@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axiosInstance from "../services/axiosInstance";
+import { customerAuth } from "../services/authStorage";
 
 import "./Checkout.css";
 
@@ -45,8 +46,7 @@ function Checkout({
   const [success, setSuccess] = useState("");
 
   const isCustomer =
-    isAuthenticated &&
-    sessionStorage.getItem("user_role") === "customer";
+  isAuthenticated && customerAuth.isAuthenticated();
 
   // FORMAT PRICE
   const formatPrice = (price) =>

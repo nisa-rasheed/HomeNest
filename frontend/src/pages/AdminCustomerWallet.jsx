@@ -10,7 +10,7 @@ import {
   Receipt,
 } from "lucide-react";
 
-import axiosInstance from "../services/axiosInstance";
+import { adminAxiosInstance as axiosInstance } from "../services/axiosInstance";
 import "./AdminCustomerWallet.css";
 
 function AdminCustomerWallet() {

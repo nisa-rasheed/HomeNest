@@ -7,6 +7,7 @@ import {
 } from "react-router-dom";
 
 import axiosInstance from "../services/axiosInstance";
+import { customerAuth } from "../services/authStorage";
 import "./ProductDetail.css";
 
 // TEMPORARY PRODUCT CACHE
@@ -73,9 +74,7 @@ function ProductDetail({
   const [submittingReview, setSubmittingReview] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
 
-  const accessToken = sessionStorage.getItem("access_token");
-  const role = sessionStorage.getItem("user_role");
-  const isCustomer = Boolean(accessToken && role === "customer");
+  const isCustomer = customerAuth.isAuthenticated();
 
   // FETCH PRODUCT
   useEffect(() => {
