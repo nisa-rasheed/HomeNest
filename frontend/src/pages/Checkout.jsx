@@ -60,8 +60,8 @@ function Checkout({
     if (!image) return "";
 
     return image.startsWith("http")
-      ? image
-      : `http://127.0.0.1:8000${image}`;
+  ? image
+  : `${axiosInstance.defaults.baseURL}${image}`;
   };
 
   // LOAD CART, ADDRESS AND WALLET

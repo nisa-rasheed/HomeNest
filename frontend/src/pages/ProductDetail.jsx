@@ -187,7 +187,7 @@ function ProductDetail({
       return image.image;
     }
 
-    return `http://127.0.0.1:8000${image.image}`;
+    return `${axiosInstance.defaults.baseURL}${image.image}`;
   };
 
   // COLOR SWATCH

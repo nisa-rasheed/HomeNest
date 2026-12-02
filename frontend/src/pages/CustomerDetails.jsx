@@ -110,7 +110,7 @@ function CustomerDetails() {
                 src={
                   customer.image.startsWith("http")
                     ? customer.image
-                    : `http://127.0.0.1:8000${customer.image}`
+                    : `${axiosInstance.defaults.baseURL}${customer.image}`
                 }
                 alt="Customer Profile"
                 onError={() => setImageFailed(true)}

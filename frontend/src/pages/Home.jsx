@@ -127,44 +127,51 @@ function Home({
 
   // Get category image
   const getCategoryImage = (category) => {
-    const imagePath = category.image;
+  const imagePath = category.image;
 
-    if (!imagePath) return "";
+  if (!imagePath) return "";
 
-    if (imagePath.startsWith("http")) {
-      return imagePath;
-    }
+  if (imagePath.startsWith("http")) {
+    return imagePath;
+  }
 
-    return `http://127.0.0.1:8000${imagePath}`;
-  };
+  return `https://homenest-backend-82n1.onrender.com${imagePath}`;
+};
 
-  const rooms = [
-    {
-      name: "Kitchen",
-      image:
-        "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=600",
-    },
-    {
-      name: "Living Room",
-      image:
-        "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=600",
-    },
-    {
-      name: "Dining Room",
-      image:
-        "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=600",
-    },
-    {
-      name: "Bedroom",
-      image:
-        "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600",
-    },
-    {
-      name: "Bathroom",
-      image:
-        "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=600",
-    },
-  ];
+  
+const rooms = [
+  {
+    name: "Kitchen",
+    slug: "kitchen",
+    image:
+      "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=600",
+  },
+  {
+    name: "Living Room",
+    slug: "living-room",
+    image:
+      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=600",
+  },
+  {
+    name: "Dining Room",
+    slug: "dining-room",
+    image:
+      "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=600",
+  },
+  {
+    name: "Bedroom",
+    slug: "bed-room",
+    image:
+      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600",
+  },
+  {
+    name: "Bathroom",
+    slug: "bath-room",
+    image:
+      "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=600",
+  },
+];
+
 
   return (
     <div className="home-page">
@@ -548,7 +555,7 @@ function Home({
               <div
                 className="room-card"
                 key={room.name}
-                onClick={() => onRoomClick(room.name)}
+                onClick={() => onRoomClick(room.slug)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(event) => {
@@ -557,7 +564,7 @@ function Home({
                     event.key === " "
                   ) {
                     event.preventDefault();
-                    onRoomClick(room.name);
+                    onRoomClick(room.slug);
                   }
                 }}
               >
