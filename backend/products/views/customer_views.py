@@ -127,26 +127,28 @@ class ProductListView(APIView):
             )
 
         
-        # SORTING
+                # SORTING
         sort = request.query_params.get("sort")
 
         if sort == "price_low":
-            products = products.order_by("starting_price")
+            products = products.order_by("starting_price", "id")
 
         elif sort == "price_high":
-            products = products.order_by("-starting_price")
+            products = products.order_by("-starting_price", "id")
 
         elif sort == "highest_rated":
             products = products.order_by(
                 F("average_rating").desc(nulls_last=True),
                 F("review_count").desc(nulls_last=True),
-                "-created_at"
+                "-created_at",
+                "-id"
             )
 
         elif sort == "newest":
-            products = products.order_by("-created_at")
+            products = products.order_by("-created_at", "-id")
 
-
+        else:
+            products = products.order_by("-created_at", "-id")
         # PAGINATION
         paginator = ProductPagination()
 
